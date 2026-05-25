@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Zumi y la Torre de Estrellas Cósmica</title>
+
+<!-- ============================================================
+     ESTILOS (CSS)
+     Estilo "Espacial / neón": fondo azul noche, glows cian y magenta,
+     tipografía Orbitron para títulos. Todo autocontenido.
+     ============================================================ -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Exo+2:wght@400;600;700&display=swap');
+
+/* ---------- RESET Y BASE ---------- */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: #0B0B2A;
+  color: #EAEAFF;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- FONDO ESPACIAL CON PARALLAX ---------- */
+#fondo-espacio {
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(108, 92, 231, 0.25) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(255, 79, 216, 0.20) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(0, 229, 255, 0.10) 0%, transparent 60%),
+    linear-gradient(180deg, #0B0B2A 0%, #1a0b3a 50%, #0B0B2A 100%);
+}
+
+/* Capas de estrellas para efecto parallax */
+.capa-estrellas {
+  position: fixed; inset: 0; z-index: 1;
+  pointer-events: none;
+}
+.capa-estrellas.lejana   { animation: deriva-lenta 120s linear infinite; }
+.capa-estrellas.media    { animation: deriva-media 80s linear infinite; }
+.capa-estrellas.cercana  { animation: deriva-rapida 40s linear infinite; }
+
+@keyframes deriva-lenta  { from { transform: translateY(0); } to { transform: translateY(-100vh); } }
+@keyframes deriva-media  { from { transform: translateY(0); } to { transform: translateY(-100vh); } }
+@keyframes deriva-rapida { from { transform: translateY(0); } to { transform: translateY(-100vh); } }
+
+.estrella-fondo {
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+  animation: parpadeo 3s ease-in-out infinite;
+}
+@keyframes parpadeo {
+  0%, 100% { opacity: 0.3; }
+  50%      { opacity: 1; }
+}
+
+/* Planeta decorativo de fondo */
+.planeta-fondo {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.7;
+  filter: blur(1px);
+}
+#planeta-1 {
+  width: 180px; height: 180px;
+  top: 12%; right: -60px;
+  background: radial-gradient(circle at 30% 30%, #FF4FD8, #6C5CE7 60%, #2a0a4a);
+  box-shadow: 0 0 80px rgba(255, 79, 216, 0.4);
+  animation: flotar 8s ease-in-out infinite;
+}
+#planeta-2 {
+  width: 110px; height: 110px;
+  bottom: 18%; left: -40px;
+  background: radial-gradient(circle at 70% 30%, #00E5FF, #1B7FD4 60%, #0a1a3a);
+  box-shadow: 0 0 60px rgba(0, 229, 255, 0.5);
+  animation: flotar 10s ease-in-out infinite reverse;
+}
+@keyframes flotar {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-20px); }
+}
+
+/* ---------- CONTENEDOR PRINCIPAL ---------- */
+#contenedor-juego {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- PANTALLAS (menus y juego) ---------- */
+.pantalla {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: aparecer 0.5s ease;
+}
+.pantalla.activa { display: flex; }
+
+@keyframes aparecer {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ---------- TIPOGRAFÍA ---------- */
+h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: clamp(28px, 6vw, 52px);
+  text-align: center;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, #00E5FF 0%, #FF4FD8 50%, #FFD93D 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 30px rgba(0, 229, 255, 0.4);
+  letter-spacing: 2px;
+}
+h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: clamp(20px, 4vw, 28px);
+  color: #EAEAFF;
+  text-shadow: 0 0 15px rgba(0, 229, 255, 0.6);
+  margin-bottom: 16px;
+  text-align: center;
+}
+p { font-size: clamp(16px, 2.5vw, 20px); line-height: 1.5; }
+
+/* ---------- BOTONES NEÓN ---------- */
+.btn {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: clamp(16px, 2.5vw, 20px);
+  padding: 14px 28px;
+  min-height: 52px;
+  border: 2px solid #00E5FF;
+  border-radius: 14px;
+  background: rgba(0, 229, 255, 0.1);
+  color: #EAEAFF;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.3), inset 0 0 20px rgba(0, 229, 255, 0.1);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.btn:hover, .btn:active {
+  background: rgba(0, 229, 255, 0.25);
+  box-shadow: 0 0 30px rgba(0, 229, 255, 0.6), inset 0 0 25px rgba(0, 229, 255, 0.2);
+  transform: translateY(-2px);
+}
+.btn.magenta {
+  border-color: #FF4FD8;
+  box-shadow: 0 0 20px rgba(255, 79, 216, 0.3), inset 0 0 20px rgba(255, 79, 216, 0.1);
+}
+.btn.magenta:hover, .btn.magenta:active {
+  background: rgba(255, 79, 216, 0.25);
+  box-shadow: 0 0 30px rgba(255, 79, 216, 0.6), inset 0 0 25px rgba(255, 79, 216, 0.2);
+}
+.btn.amarillo {
+  border-color: #FFD93D;
+  box-shadow: 0 0 20px rgba(255, 217, 61, 0.3), inset 0 0 20px rgba(255, 217, 61, 0.1);
+}
+
+/* ====================================================================
+   PANTALLA: MENÚ PRINCIPAL
+   ==================================================================== */
+#zumi-intro {
+  font-size: clamp(80px, 18vw, 140px);
+  margin-bottom: 20px;
+  filter: drop-shadow(0 0 20px #00E5FF);
+  animation: flotar 3s ease-in-out infinite;
+}
+.subtitulo {
+  font-family: 'Exo 2', sans-serif;
+  font-size: clamp(14px, 2.2vw, 18px);
+  color: #00E5FF;
+  margin-bottom: 30px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* ====================================================================
+   PANTALLA: SELECCIÓN DE AVATAR
+   ==================================================================== */
+.grid-avatares {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 16px;
+  max-width: 720px;
+  width: 100%;
+  margin: 20px 0;
+}
+.tarjeta-avatar {
+  position: relative;
+  background: rgba(11, 11, 42, 0.6);
+  border: 2px solid #6C5CE7;
+  border-radius: 18px;
+  padding: 14px 8px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 0 15px rgba(108, 92, 231, 0.3);
+}
+.tarjeta-avatar:hover, .tarjeta-avatar:active {
+  border-color: #00E5FF;
+  background: rgba(0, 229, 255, 0.15);
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 8px 25px rgba(0, 229, 255, 0.5);
+}
+.tarjeta-avatar.seleccionado {
+  border-color: #FFD93D;
+  background: rgba(255, 217, 61, 0.15);
+  box-shadow: 0 0 30px rgba(255, 217, 61, 0.6);
+  transform: scale(1.05);
+}
+.tarjeta-avatar.seleccionado::after {
+  content: '✓';
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: #FFD93D;
+  color: #0B0B2A;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tarjeta-avatar svg {
+  width: 80px;
+  height: 80px;
+  filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.6));
+}
+.tarjeta-avatar .nombre-avatar {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: #00E5FF;
+  margin-top: 6px;
+  letter-spacing: 1px;
+}
+
+/* ====================================================================
+   MAPA GALÁCTICO (selección de tabla = planetas/estrellas)
+   ==================================================================== */
+#mapa-galaxia {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  height: 60vh;
+  min-height: 480px;
+  margin: 16px 0;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(108, 92, 231, 0.25), transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(255, 79, 216, 0.20), transparent 50%),
+    linear-gradient(180deg, #050516 0%, #0B0B2A 100%);
+}
+#mapa-svg-rutas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.planeta-tabla {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.planeta-tabla:hover, .planeta-tabla:active {
+  transform: translate(-50%, -50%) scale(1.15);
+}
+.planeta-tabla.bloqueado {
+  cursor: not-allowed;
+  filter: grayscale(0.8) brightness(0.5);
+}
+.planeta-tabla.bloqueado:hover {
+  transform: translate(-50%, -50%) scale(1);
+}
+.planeta-tabla .planeta-cuerpo {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 22px;
+  color: #fff;
+  text-shadow: 0 0 8px rgba(0,0,0,0.6);
+  transition: all 0.3s;
+}
+.planeta-tabla.desbloqueado .planeta-cuerpo {
+  animation: planeta-pulso 3s ease-in-out infinite;
+}
+@keyframes planeta-pulso {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.08); }
+}
+.planeta-tabla .planeta-nombre {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  color: #EAEAFF;
+  margin-top: 4px;
+  letter-spacing: 1px;
+  text-shadow: 0 0 4px #0B0B2A, 0 0 4px #0B0B2A;
+  white-space: nowrap;
+}
+.planeta-tabla .planeta-estrellas {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  text-shadow: 0 0 4px #0B0B2A;
+}
+.planeta-tabla.bloqueado .planeta-cuerpo::after {
+  content: '🔒';
+  position: absolute;
+  font-size: 20px;
+  filter: grayscale(0);
+}
+.planeta-tabla.bloqueado .planeta-cuerpo {
+  color: transparent;
+}
+
+/* Indicador "Necesitas X estrellas" para planetas bloqueados */
+.req-estrellas {
+  position: absolute;
+  bottom: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: #FF4FD8;
+  white-space: nowrap;
+  text-shadow: 0 0 4px #0B0B2A;
+}
+
+/* HUD de estrellas totales en mapa */
+#hud-mapa {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.chip-mapa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(255, 217, 61, 0.15);
+  border: 1px solid rgba(255, 217, 61, 0.5);
+  border-radius: 20px;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+}
+.chip-mapa.avatar {
+  background: rgba(0, 229, 255, 0.15);
+  border-color: rgba(0, 229, 255, 0.5);
+}
+.chip-mapa svg { width: 28px; height: 28px; }
+
+/* Selector de modo */
+.selector-modo {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.btn-modo {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 10px 20px;
+  border-radius: 24px;
+  border: 2px solid rgba(108, 92, 231, 0.6);
+  background: transparent;
+  color: #EAEAFF;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+}
+.btn-modo.activo {
+  background: linear-gradient(135deg, #6C5CE7, #FF4FD8);
+  border-color: #FF4FD8;
+  box-shadow: 0 0 20px rgba(255, 79, 216, 0.5);
+}
+
+/* ====================================================================
+   PANTALLA: JUEGO (TORRE)
+   ==================================================================== */
+#pantalla-juego {
+  padding: 0;
+  justify-content: flex-start;
+}
+
+/* HUD superior */
+#hud {
+  width: 100%;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: linear-gradient(180deg, rgba(11, 11, 42, 0.95) 0%, rgba(11, 11, 42, 0.5) 100%);
+  border-bottom: 1px solid rgba(0, 229, 255, 0.3);
+  z-index: 50;
+}
+.hud-grupo {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  border-radius: 20px;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: #EAEAFF;
+}
+.chip.energia { border-color: rgba(255, 79, 216, 0.5); background: rgba(255, 79, 216, 0.1); }
+.chip.racha   { border-color: rgba(255, 217, 61, 0.5); background: rgba(255, 217, 61, 0.1); }
+.chip.tiempo  { border-color: rgba(108, 92, 231, 0.6); background: rgba(108, 92, 231, 0.15); }
+.chip.tiempo.urgente { animation: pulso-urgente 0.6s ease-in-out infinite; border-color: #FF4FD8; }
+@keyframes pulso-urgente {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.08); box-shadow: 0 0 20px rgba(255, 79, 216, 0.7); }
+}
+
+#marcador-puntos.pop { animation: pop 0.35s ease; }
+@keyframes pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.5); color: #FFD93D; text-shadow: 0 0 15px #FFD93D; }
+  100% { transform: scale(1); }
+}
+
+/* Iconos de energía (corazones-cristal) */
+.energia-cristales {
+  display: inline-flex;
+  gap: 4px;
+}
+.cristal {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(135deg, #FF4FD8, #6C5CE7);
+  clip-path: polygon(50% 0%, 100% 35%, 80% 100%, 20% 100%, 0% 35%);
+  filter: drop-shadow(0 0 4px #FF4FD8);
+  transition: all 0.3s;
+}
+.cristal.vacio {
+  background: transparent;
+  border: none;
+  filter: none;
+  opacity: 0.25;
+  background: #6C5CE7;
+}
+
+/* Área principal: la torre + panel de pregunta */
+#area-juego {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+
+/* TORRE (lado izquierdo / arriba en móvil) */
+#contenedor-torre {
+  flex: 0 0 38%;
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid rgba(0, 229, 255, 0.2);
+  min-width: 200px;
+}
+#torre-pisos {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+}
+.piso {
+  width: 80%;
+  max-width: 180px;
+  height: 60px;
+  margin-bottom: 6px;
+  background: linear-gradient(180deg, rgba(108, 92, 231, 0.4) 0%, rgba(108, 92, 231, 0.15) 100%);
+  border: 2px solid rgba(0, 229, 255, 0.5);
+  border-radius: 10px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: rgba(234, 234, 255, 0.6);
+  box-shadow: inset 0 0 15px rgba(0, 229, 255, 0.2), 0 0 10px rgba(0, 229, 255, 0.2);
+}
+.piso.conquistado {
+  background: linear-gradient(180deg, rgba(0, 229, 255, 0.4) 0%, rgba(0, 229, 255, 0.1) 100%);
+  border-color: #00E5FF;
+  color: #EAEAFF;
+  box-shadow: inset 0 0 20px rgba(0, 229, 255, 0.4), 0 0 20px rgba(0, 229, 255, 0.5);
+}
+.piso.cima {
+  background: linear-gradient(180deg, rgba(255, 217, 61, 0.5) 0%, rgba(255, 79, 216, 0.3) 100%);
+  border-color: #FFD93D;
+  box-shadow: inset 0 0 25px rgba(255, 217, 61, 0.4), 0 0 30px rgba(255, 217, 61, 0.6);
+}
+.piso.cima::before {
+  content: '⭐';
+  position: absolute;
+  top: -34px;
+  font-size: 32px;
+  filter: drop-shadow(0 0 12px #FFD93D);
+  animation: girar-estrella 4s linear infinite;
+}
+@keyframes girar-estrella {
+  from { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) scale(1.2); }
+  to   { transform: rotate(360deg) scale(1); }
+}
+
+/* ZUMI (el personaje) */
+#zumi {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 70px;
+  height: 70px;
+  z-index: 20;
+  transition: bottom 0.9s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.4s ease;
+  filter: drop-shadow(0 0 12px #00E5FF);
+}
+#zumi.saltando { animation: zumi-salto 0.9s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes zumi-salto {
+  0%   { transform: translateX(-50%) translateY(0) rotate(0); }
+  40%  { transform: translateX(-50%) translateY(-30px) rotate(-15deg) scale(1.1); }
+  70%  { transform: translateX(-50%) translateY(-10px) rotate(8deg); }
+  100% { transform: translateX(-50%) translateY(0) rotate(0); }
+}
+#zumi.triste { animation: zumi-triste 0.8s ease; }
+@keyframes zumi-triste {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  25%      { transform: translateX(-60%) translateY(5px); }
+  75%      { transform: translateX(-40%) translateY(5px); }
+}
+#zumi.feliz { animation: zumi-feliz 0.6s ease infinite; }
+@keyframes zumi-feliz {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(-5deg); }
+  50%      { transform: translateX(-50%) translateY(-8px) rotate(5deg); }
+}
+
+/* PANEL DE PREGUNTAS (lado derecho) */
+#panel-pregunta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  gap: 20px;
+  position: relative;
+}
+
+.tabla-actual {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  color: #00E5FF;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.pregunta {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: clamp(40px, 8vw, 72px);
+  color: #FFD93D;
+  text-shadow: 0 0 30px rgba(255, 217, 61, 0.6), 0 0 60px rgba(255, 79, 216, 0.3);
+  text-align: center;
+  letter-spacing: 4px;
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pregunta.aparecer { animation: pregunta-aparecer 0.5s ease; }
+@keyframes pregunta-aparecer {
+  from { opacity: 0; transform: translateY(20px) scale(0.9); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Grid de opciones */
+.opciones {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 460px;
+}
+.opcion {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: clamp(22px, 4vw, 32px);
+  padding: 20px;
+  min-height: 70px;
+  border: 2px solid #6C5CE7;
+  border-radius: 14px;
+  background: rgba(108, 92, 231, 0.15);
+  color: #EAEAFF;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 15px rgba(108, 92, 231, 0.3);
+}
+.opcion:hover, .opcion:active {
+  background: rgba(0, 229, 255, 0.2);
+  border-color: #00E5FF;
+  transform: scale(1.05);
+  box-shadow: 0 0 25px rgba(0, 229, 255, 0.5);
+}
+.opcion.correcta {
+  background: rgba(46, 213, 115, 0.3);
+  border-color: #2ED573;
+  box-shadow: 0 0 30px rgba(46, 213, 115, 0.7);
+  animation: opcion-correcta 0.5s ease;
+}
+.opcion.incorrecta {
+  background: rgba(255, 79, 79, 0.25);
+  border-color: #ff4f4f;
+  animation: opcion-shake 0.4s ease;
+}
+.opcion.deshabilitada { pointer-events: none; opacity: 0.5; }
+@keyframes opcion-correcta {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+@keyframes opcion-shake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-10px); }
+  75%      { transform: translateX(10px); }
+}
+
+/* BURBUJA DE FEEDBACK */
+#burbuja-feedback {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  padding: 20px 36px;
+  border-radius: 24px;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: clamp(20px, 3.5vw, 28px);
+  text-align: center;
+  z-index: 200;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+  pointer-events: none;
+  white-space: nowrap;
+}
+#burbuja-feedback.visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+#burbuja-feedback.ok {
+  background: linear-gradient(135deg, #2ED573, #00E5FF);
+  color: #0B0B2A;
+  box-shadow: 0 0 40px rgba(46, 213, 115, 0.8);
+}
+#burbuja-feedback.pista {
+  background: linear-gradient(135deg, #FFD93D, #FF4FD8);
+  color: #0B0B2A;
+  box-shadow: 0 0 40px rgba(255, 79, 216, 0.6);
+}
+
+/* Multiplicador de racha */
+#multiplicador-racha {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 28px;
+  color: #FFD93D;
+  text-shadow: 0 0 20px #FFD93D;
+  opacity: 0;
+  transition: all 0.3s;
+  pointer-events: none;
+}
+#multiplicador-racha.visible { opacity: 1; animation: mult-pulso 1s ease-in-out infinite; }
+@keyframes mult-pulso {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.2) rotate(-3deg); }
+}
+
+/* ====================================================================
+   MODAL DE VICTORIA / RESUMEN
+   ==================================================================== */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 11, 42, 0.92);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  padding: 20px;
+  backdrop-filter: blur(8px);
+}
+.modal.activo { display: flex; animation: aparecer 0.4s ease; }
+
+.contenido-modal {
+  background: linear-gradient(135deg, rgba(108, 92, 231, 0.3), rgba(0, 229, 255, 0.2));
+  border: 2px solid #00E5FF;
+  border-radius: 24px;
+  padding: 30px 24px;
+  text-align: center;
+  max-width: 500px;
+  width: 100%;
+  box-shadow: 0 0 60px rgba(0, 229, 255, 0.5);
+}
+
+.estrellas-grandes {
+  font-size: clamp(40px, 8vw, 60px);
+  letter-spacing: 8px;
+  margin: 20px 0;
+  min-height: 70px;
+}
+.estrella-resultado {
+  display: inline-block;
+  opacity: 0.2;
+  filter: grayscale(1);
+  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.estrella-resultado.ganada {
+  opacity: 1;
+  filter: none;
+  animation: estrella-aparece 0.6s ease;
+  text-shadow: 0 0 25px #FFD93D;
+}
+@keyframes estrella-aparece {
+  0%   { transform: scale(0) rotate(-180deg); }
+  60%  { transform: scale(1.4) rotate(20deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.stats-fila {
+  display: flex;
+  justify-content: space-around;
+  margin: 20px 0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.stat-bloque {
+  text-align: center;
+}
+.stat-bloque .valor {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: clamp(24px, 4vw, 32px);
+  color: #00E5FF;
+  text-shadow: 0 0 15px #00E5FF;
+}
+.stat-bloque .etiqueta {
+  font-size: 12px;
+  color: #EAEAFF;
+  opacity: 0.7;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.mensaje-motivador {
+  font-family: 'Exo 2', sans-serif;
+  font-size: clamp(16px, 2.8vw, 20px);
+  color: #FFD93D;
+  margin: 18px 0;
+  font-style: italic;
+}
+
+.botones-modal {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+/* ====================================================================
+   CONFETI (canvas para celebración)
+   ==================================================================== */
+#canvas-confeti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 250;
+}
+
+/* ====================================================================
+   BOTÓN DE MUTE Y BACK
+   ==================================================================== */
+.btn-icono {
+  position: fixed;
+  top: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(11, 11, 42, 0.8);
+  border: 2px solid rgba(0, 229, 255, 0.5);
+  color: #EAEAFF;
+  font-size: 20px;
+  cursor: pointer;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.btn-icono:hover { transform: scale(1.1); border-color: #00E5FF; }
+#btn-mute { right: 14px; }
+#btn-volver { left: 14px; display: none; }
+#btn-volver.visible { display: flex; }
+
+/* ====================================================================
+   LOGROS - NOTIFICACIÓN
+   ==================================================================== */
+#notif-logro {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-200px);
+  background: linear-gradient(135deg, #FFD93D, #FF4FD8);
+  color: #0B0B2A;
+  padding: 16px 28px;
+  border-radius: 50px;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 10px 40px rgba(255, 79, 216, 0.6);
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 90vw;
+}
+#notif-logro.visible { transform: translateX(-50%) translateY(0); }
+#notif-logro .icono-logro { font-size: 28px; }
+
+/* ====================================================================
+   RESPONSIVE - MÓVIL Y TABLET VERTICAL
+   ==================================================================== */
+@media (max-width: 720px) {
+  #area-juego { flex-direction: column; }
+  #contenedor-torre {
+    flex: 0 0 35%;
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid rgba(0, 229, 255, 0.2);
+  }
+  .piso { height: 40px; max-width: 130px; font-size: 13px; }
+  #zumi { width: 50px; height: 50px; }
+  .opciones { max-width: 100%; gap: 10px; }
+  .opcion { padding: 14px; min-height: 60px; }
+  .pregunta { min-height: 70px; }
+  #hud { padding: 8px 12px; gap: 6px; }
+  .chip { padding: 6px 10px; font-size: 12px; }
+}
+
+/* ====================================================================
+   INSTRUCCIONES MINIATURA
+   ==================================================================== */
+.instrucciones-mini {
+  max-width: 500px;
+  background: rgba(11, 11, 42, 0.5);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 14px 0;
+  font-size: 14px;
+  text-align: left;
+  line-height: 1.6;
+}
+.instrucciones-mini strong { color: #00E5FF; }
+
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     FONDO ESPACIAL Y CAPAS DE PARALLAX
+     ============================================================ -->
+<div id="fondo-espacio"></div>
+<div class="capa-estrellas lejana"  id="capa-estrellas-1"></div>
+<div class="capa-estrellas media"   id="capa-estrellas-2"></div>
+<div class="capa-estrellas cercana" id="capa-estrellas-3"></div>
+<div class="planeta-fondo" id="planeta-1"></div>
+<div class="planeta-fondo" id="planeta-2"></div>
+
+<!-- Botones flotantes (mute + volver) -->
+<button class="btn-icono" id="btn-mute" aria-label="Silenciar">🔊</button>
+<button class="btn-icono" id="btn-volver" aria-label="Volver al menú">←</button>
+
+<!-- Notificación de logro -->
+<div id="notif-logro">
+  <span class="icono-logro">🏆</span>
+  <span id="texto-logro">¡Logro!</span>
+</div>
+
+<!-- Canvas para confeti -->
+<canvas id="canvas-confeti"></canvas>
+
+<!-- Burbuja de feedback -->
+<div id="burbuja-feedback"></div>
+
+<!-- ============================================================
+     CONTENEDOR DE PANTALLAS
+     ============================================================ -->
+<div id="contenedor-juego">
+
+  <!-- =========== PANTALLA 1: MENÚ PRINCIPAL =========== -->
+  <div class="pantalla activa" id="pantalla-menu">
+    <div id="zumi-intro">🚀</div>
+    <h1>GALAXIA MULTIPLIK</h1>
+    <p class="subtitulo">Aventura Espacial de Multiplicaciones</p>
+    <p style="max-width:480px; text-align:center; margin-bottom:24px;">
+      Elige tu astronauta, viaja entre planetas y conquista cada tabla de multiplicar.
+      Gana estrellas para desbloquear nuevos mundos y alcanzar la
+      <strong style="color:#FFD93D">Estrella Suprema</strong>.
+    </p>
+    <button class="btn magenta" id="btn-empezar">¡Empezar Aventura!</button>
+    <button class="btn" id="btn-ver-logros" style="margin-top:12px;">Mis Logros 🏆</button>
+  </div>
+
+  <!-- =========== PANTALLA 2: SELECCIÓN DE AVATAR =========== -->
+  <div class="pantalla" id="pantalla-avatar">
+    <h2>Elige tu Astronauta</h2>
+    <p style="color:#00E5FF; margin-bottom:4px;">¿Quién va a viajar por la galaxia?</p>
+    <div class="grid-avatares" id="grid-avatares"></div>
+    <div style="display:flex; gap:12px; margin-top:8px; flex-wrap:wrap; justify-content:center;">
+      <button class="btn" id="btn-volver-menu-avatar">← Volver</button>
+      <button class="btn magenta" id="btn-confirmar-avatar">¡Listo! →</button>
+    </div>
+  </div>
+
+  <!-- =========== PANTALLA 3: MAPA GALÁCTICO =========== -->
+  <div class="pantalla" id="pantalla-mapa">
+    <h2>Mapa de la Galaxia</h2>
+    <div id="hud-mapa">
+      <div class="chip-mapa avatar" id="chip-avatar-actual">
+        <span id="mini-avatar-svg"></span>
+        <span id="mini-avatar-nombre">Astro</span>
+      </div>
+      <div class="chip-mapa">⭐ <span id="estrellas-totales">0</span> / 33</div>
+      <button class="btn-modo" id="btn-cambiar-avatar" style="border-color:rgba(0,229,255,0.5);">🧑‍🚀 Cambiar</button>
+    </div>
+    <p style="color:#EAEAFF; opacity:0.8; font-size:14px; text-align:center;">
+      Toca un planeta desbloqueado para empezar la misión
+    </p>
+
+    <div class="selector-modo">
+      <button class="btn-modo activo" data-modo="practica">🌱 Práctica</button>
+      <button class="btn-modo" data-modo="desafio">⚡ Desafío</button>
+    </div>
+
+    <div id="mapa-galaxia">
+      <svg id="mapa-svg-rutas" preserveAspectRatio="none"></svg>
+      <!-- Los planetas se inyectan aquí con JS -->
+    </div>
+
+    <button class="btn" id="btn-volver-menu-mapa" style="margin-top:8px;">← Menú</button>
+  </div>
+
+  <!-- =========== PANTALLA 3: JUEGO =========== -->
+  <div class="pantalla" id="pantalla-juego">
+
+    <!-- HUD superior -->
+    <div id="hud">
+      <div class="hud-grupo">
+        <div class="chip">⭐ <span id="marcador-puntos">0</span></div>
+        <div class="chip energia">
+          <div class="energia-cristales" id="energia-cristales"></div>
+        </div>
+      </div>
+      <div class="hud-grupo">
+        <div class="chip racha">🔥 <span id="contador-racha">0</span></div>
+        <div class="chip">🏗️ <span id="contador-piso">0</span>/10</div>
+        <div class="chip tiempo" id="chip-tiempo" style="display:none;">⏱ <span id="contador-tiempo">60</span>s</div>
+      </div>
+    </div>
+
+    <!-- Área del juego (torre + preguntas) -->
+    <div id="area-juego">
+
+      <!-- Lado izquierdo: torre -->
+      <div id="contenedor-torre">
+        <div id="torre-pisos"></div>
+        <div id="zumi">
+          <!-- El SVG del astronauta elegido se inyecta aquí por JS -->
+        </div>
+      </div>
+
+      <!-- Lado derecho: pregunta y opciones -->
+      <div id="panel-pregunta">
+        <div id="multiplicador-racha"></div>
+        <div class="tabla-actual" id="tabla-actual">Tabla del 1</div>
+        <div class="pregunta" id="texto-pregunta">— × — = ?</div>
+        <div class="opciones" id="opciones"></div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================
+     MODAL: RESUMEN DE NIVEL / VICTORIA
+     ============================================================ -->
+<div class="modal" id="modal-victoria">
+  <div class="contenido-modal">
+    <h2 id="titulo-modal">¡Llegaste a la Cima!</h2>
+    <div class="estrellas-grandes" id="estrellas-resultado">
+      <span class="estrella-resultado">⭐</span>
+      <span class="estrella-resultado">⭐</span>
+      <span class="estrella-resultado">⭐</span>
+    </div>
+    <p class="mensaje-motivador" id="mensaje-motivador">¡Eres una estrella cósmica!</p>
+    <div class="stats-fila">
+      <div class="stat-bloque">
+        <div class="valor" id="stat-puntos">0</div>
+        <div class="etiqueta">Puntos</div>
+      </div>
+      <div class="stat-bloque">
+        <div class="valor" id="stat-precision">0%</div>
+        <div class="etiqueta">Precisión</div>
+      </div>
+      <div class="stat-bloque">
+        <div class="valor" id="stat-racha-max">0</div>
+        <div class="etiqueta">Mejor Racha</div>
+      </div>
+    </div>
+    <div class="botones-modal">
+      <button class="btn" id="btn-otra-tabla">Otra Tabla</button>
+      <button class="btn magenta" id="btn-repetir">Repetir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: GAME OVER (sin energía) - amable, nunca duro
+     ============================================================ -->
+<div class="modal" id="modal-fin">
+  <div class="contenido-modal">
+    <div style="font-size:60px; margin-bottom:8px;">💫</div>
+    <h2>¡Buen Intento, Zumi!</h2>
+    <p class="mensaje-motivador">Cada estrella que tocaste te hace más fuerte.<br>¡Vuelve a intentarlo, capitán!</p>
+    <div class="stats-fila">
+      <div class="stat-bloque">
+        <div class="valor" id="stat-puntos-fin">0</div>
+        <div class="etiqueta">Puntos</div>
+      </div>
+      <div class="stat-bloque">
+        <div class="valor" id="stat-piso-fin">0</div>
+        <div class="etiqueta">Piso Alcanzado</div>
+      </div>
+    </div>
+    <div class="botones-modal">
+      <button class="btn" id="btn-otra-tabla-fin">Otra Tabla</button>
+      <button class="btn magenta" id="btn-repetir-fin">Repetir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: LOGROS
+     ============================================================ -->
+<div class="modal" id="modal-logros">
+  <div class="contenido-modal" style="max-width:560px;">
+    <h2>🏆 Mis Logros</h2>
+    <div id="lista-logros" style="margin: 20px 0; text-align: left;"></div>
+    <button class="btn" id="btn-cerrar-logros">Cerrar</button>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     SCRIPT (JS)
+     Lógica completa del juego.
+     ============================================================ -->
+<script>
+'use strict';
+
+/* ============================================================
+   ESTADO GLOBAL DEL JUEGO
+   ============================================================ */
+const ESTADO = {
+  avatarId: 'astra',         // astronauta elegido
+  tablaActual: 1,
+  modo: 'practica',          // 'practica' o 'desafio'
+  puntos: 0,
+  energia: 3,                // máx 3 cristales
+  energiaMax: 3,
+  racha: 0,
+  rachaMax: 0,
+  pisoActual: 0,             // de 0 a 10
+  pisosTotal: 10,
+  preguntaActual: null,      // {a, b, resultado, opciones}
+  respuestasCorrectas: 0,
+  respuestasTotales: 0,
+  tiempoRestante: 60,
+  timerInterval: null,
+  sonidoActivo: true,
+  procesandoRespuesta: false,
+  inicioNivel: 0,
+};
+
+/* ============================================================
+   CATÁLOGO DE AVATARES (6 astronautas en SVG inline)
+   Cada uno tiene paleta propia: traje, casco, visor, detalles.
+   ============================================================ */
+const AVATARES = {
+  astra: {
+    nombre: 'Astra',
+    traje: '#00E5FF', detalle: '#FF4FD8', visor: '#FFD93D',
+  },
+  nova: {
+    nombre: 'Nova',
+    traje: '#FF4FD8', detalle: '#FFD93D', visor: '#00E5FF',
+  },
+  orbi: {
+    nombre: 'Orbi',
+    traje: '#2ED573', detalle: '#00E5FF', visor: '#FFD93D',
+  },
+  cosmo: {
+    nombre: 'Cosmo',
+    traje: '#FFD93D', detalle: '#FF4FD8', visor: '#6C5CE7',
+  },
+  luna: {
+    nombre: 'Luna',
+    traje: '#6C5CE7', detalle: '#00E5FF', visor: '#FFD93D',
+  },
+  rigel: {
+    nombre: 'Rígel',
+    traje: '#FF6B6B', detalle: '#FFD93D', visor: '#00E5FF',
+  },
+};
+
+/* Genera el SVG de un astronauta con la paleta del avatar dado.
+   Es un astronauta real: casco transparente con visor reflectante,
+   traje espacial con ribetes, mochila, ojos visibles tras el visor. */
+function svgAstronauta(id, opciones = {}) {
+  const a = AVATARES[id] || AVATARES.astra;
+  const animado = opciones.animado !== false;
+  const animLuz = animado
+    ? '<animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" repeatCount="indefinite"/>'
+    : '';
+  return `
+  <svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+      <linearGradient id="traje-${id}" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="${a.traje}" stop-opacity="0.3"/>
+      </linearGradient>
+      <radialGradient id="visor-${id}" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="${a.visor}" stop-opacity="0.8"/>
+        <stop offset="60%" stop-color="#0B0B2A"/>
+        <stop offset="100%" stop-color="#000"/>
+      </radialGradient>
+    </defs>
+
+    <!-- Mochila espacial detrás -->
+    <rect x="28" y="55" width="44" height="36" rx="6" fill="${a.detalle}" opacity="0.85" stroke="${a.traje}" stroke-width="1.5"/>
+    <circle cx="36" cy="63" r="2.5" fill="#FFD93D">${animLuz}</circle>
+    <circle cx="64" cy="63" r="2.5" fill="#2ED573"/>
+
+    <!-- Cuerpo / traje -->
+    <path d="M 30 60 Q 30 50 50 50 Q 70 50 70 60 L 72 92 Q 72 100 64 100 L 36 100 Q 28 100 28 92 Z"
+          fill="url(#traje-${id})" stroke="${a.traje}" stroke-width="2"/>
+
+    <!-- Cinturón -->
+    <rect x="29" y="78" width="42" height="6" fill="${a.detalle}" stroke="${a.traje}" stroke-width="1"/>
+    <rect x="46" y="76" width="8" height="10" fill="${a.visor}" stroke="${a.traje}" stroke-width="1"/>
+
+    <!-- Brazos -->
+    <ellipse cx="22" cy="72" rx="7" ry="14" fill="url(#traje-${id})" stroke="${a.traje}" stroke-width="2"/>
+    <ellipse cx="78" cy="72" rx="7" ry="14" fill="url(#traje-${id})" stroke="${a.traje}" stroke-width="2"/>
+
+    <!-- Guantes -->
+    <circle cx="22" cy="85" r="6" fill="${a.detalle}" stroke="${a.traje}" stroke-width="1.5"/>
+    <circle cx="78" cy="85" r="6" fill="${a.detalle}" stroke="${a.traje}" stroke-width="1.5"/>
+
+    <!-- Casco esférico transparente -->
+    <circle cx="50" cy="32" r="24" fill="rgba(255,255,255,0.08)" stroke="${a.traje}" stroke-width="2.5"/>
+
+    <!-- Visor con reflejo -->
+    <ellipse cx="50" cy="32" rx="17" ry="16" fill="url(#visor-${id})" stroke="${a.traje}" stroke-width="1.5"/>
+
+    <!-- Cara visible tras el visor -->
+    <circle cx="44" cy="32" r="2.2" fill="#fff"/>
+    <circle cx="56" cy="32" r="2.2" fill="#fff"/>
+    <circle cx="44" cy="32" r="1.1" fill="#0B0B2A"/>
+    <circle cx="56" cy="32" r="1.1" fill="#0B0B2A"/>
+    <path d="M 45 38 Q 50 41 55 38" stroke="${a.visor}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+    <!-- Brillo del visor -->
+    <ellipse cx="42" cy="24" rx="5" ry="3" fill="#fff" opacity="0.5"/>
+
+    <!-- Antena del casco -->
+    <line x1="50" y1="8" x2="50" y2="4" stroke="${a.traje}" stroke-width="1.5"/>
+    <circle cx="50" cy="3" r="2" fill="${a.detalle}">${animLuz}</circle>
+
+    <!-- Tubo de oxígeno (mochila al casco) -->
+    <path d="M 32 60 Q 28 50 38 48" stroke="${a.detalle}" stroke-width="2" fill="none"/>
+    <path d="M 68 60 Q 72 50 62 48" stroke="${a.detalle}" stroke-width="2" fill="none"/>
+
+    <!-- Emblema del pecho -->
+    <circle cx="50" cy="65" r="4" fill="${a.visor}" stroke="${a.traje}" stroke-width="1"/>
+    <text x="50" y="68" text-anchor="middle" font-size="6" font-weight="900"
+          fill="#0B0B2A" font-family="Orbitron, sans-serif">★</text>
+  </svg>`;
+}
+
+/* ============================================================
+   PLANETAS DE LA GALAXIA (uno por tabla 2..12)
+   Cada planeta tiene posición en el mapa (% x, % y), nombre temático
+   y paleta. Requiere N estrellas acumuladas para desbloquearse.
+   ============================================================ */
+const PLANETAS = [
+  { tabla: 2,  nombre: 'Duo',      x: 12, y: 78, color1: '#2ED573', color2: '#0e6b3a', anillo: false, requiere: 0  },
+  { tabla: 3,  nombre: 'Tria',     x: 26, y: 58, color1: '#00E5FF', color2: '#0a4a6b', anillo: false, requiere: 2  },
+  { tabla: 4,  nombre: 'Quartz',   x: 42, y: 76, color1: '#6C5CE7', color2: '#2a1a6b', anillo: true,  requiere: 4  },
+  { tabla: 5,  nombre: 'Penta',    x: 58, y: 56, color1: '#FFD93D', color2: '#8a6c1c', anillo: false, requiere: 7  },
+  { tabla: 6,  nombre: 'Hexa',     x: 75, y: 72, color1: '#FF6B6B', color2: '#8a2a2a', anillo: false, requiere: 10 },
+  { tabla: 7,  nombre: 'Septara',  x: 88, y: 50, color1: '#FF4FD8', color2: '#7a1a5a', anillo: true,  requiere: 13 },
+  { tabla: 8,  nombre: 'Octalia',  x: 72, y: 32, color1: '#00E5FF', color2: '#1a4a7a', anillo: false, requiere: 16 },
+  { tabla: 9,  nombre: 'Novena',   x: 54, y: 22, color1: '#A29BFE', color2: '#3a2a8a', anillo: true,  requiere: 19 },
+  { tabla: 10, nombre: 'Decadia',  x: 36, y: 30, color1: '#2ED573', color2: '#0e5a3a', anillo: false, requiere: 22 },
+  { tabla: 11, nombre: 'Undecius', x: 18, y: 20, color1: '#FFD93D', color2: '#7a5a1c', anillo: true,  requiere: 25 },
+  { tabla: 12, nombre: 'Stella',   x: 50, y: 8,  color1: '#FFFFFF', color2: '#FFD93D', anillo: false, requiere: 28, esEstrella: true },
+];
+
+/* Logros: condiciones y estado guardado */
+const LOGROS = {
+  primerAcierto:    { nombre: 'Primer Despegue',     icono: '🚀', desc: 'Tu primer acierto.',                   desbloqueado: false },
+  rachaCinco:       { nombre: 'Lluvia de Estrellas', icono: '🌠', desc: 'Consigue una racha de 5 aciertos.',    desbloqueado: false },
+  rachaDiez:        { nombre: 'Imparable',           icono: '🔥', desc: 'Consigue una racha de 10 aciertos.',   desbloqueado: false },
+  primeraTabla:     { nombre: 'Conquistador',        icono: '👑', desc: 'Completa tu primera tabla.',           desbloqueado: false },
+  tresEstrellas:    { nombre: 'Estrella Cósmica',    icono: '⭐', desc: 'Gana 3 estrellas en una tabla.',       desbloqueado: false },
+  todasTablas:      { nombre: 'Maestro del Cosmos',  icono: '🌌', desc: 'Domina todas las tablas (2 al 12).',   desbloqueado: false },
+  modoDesafio:      { nombre: 'Vértigo Galáctico',   icono: '⚡', desc: 'Completa una tabla en modo Desafío.',  desbloqueado: false },
+  perfecto:         { nombre: 'Perfección',          icono: '💎', desc: 'Completa una tabla sin equivocarte.',  desbloqueado: false },
+};
+
+/* Progreso por tabla guardado: {tabla: {estrellas, mejorPuntaje}} */
+const PROGRESO_TABLAS = {};
+
+/* ============================================================
+   PERSISTENCIA (localStorage)
+   ============================================================ */
+function guardarProgreso() {
+  try {
+    const datos = {
+      avatarId: ESTADO.avatarId,
+      progresoTablas: PROGRESO_TABLAS,
+      logros: Object.fromEntries(
+        Object.entries(LOGROS).map(([k, v]) => [k, v.desbloqueado])
+      ),
+      sonidoActivo: ESTADO.sonidoActivo,
+    };
+    localStorage.setItem('zumi-torre-progreso', JSON.stringify(datos));
+  } catch (e) { /* silencioso: si falla localStorage el juego sigue funcionando */ }
+}
+
+function cargarProgreso() {
+  try {
+    const raw = localStorage.getItem('zumi-torre-progreso');
+    if (!raw) return;
+    const datos = JSON.parse(raw);
+    if (datos.avatarId && AVATARES[datos.avatarId]) {
+      ESTADO.avatarId = datos.avatarId;
+    }
+    if (datos.progresoTablas) {
+      Object.assign(PROGRESO_TABLAS, datos.progresoTablas);
+    }
+    if (datos.logros) {
+      for (const [k, v] of Object.entries(datos.logros)) {
+        if (LOGROS[k]) LOGROS[k].desbloqueado = !!v;
+      }
+    }
+    if (typeof datos.sonidoActivo === 'boolean') {
+      ESTADO.sonidoActivo = datos.sonidoActivo;
+    }
+  } catch (e) { /* silencioso */ }
+}
+
+/* Suma todas las estrellas ganadas en todas las tablas */
+function totalEstrellas() {
+  return Object.values(PROGRESO_TABLAS)
+    .reduce((tot, p) => tot + (p.estrellas || 0), 0);
+}
+
+/* ============================================================
+   SONIDO (Web Audio API, sin archivos externos)
+   ============================================================ */
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch (e) { return null; }
+  }
+  return audioCtx;
+}
+
+function tono(frecuencia, duracion, tipo = 'sine', volumen = 0.15) {
+  if (!ESTADO.sonidoActivo) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gan = ctx.createGain();
+  osc.frequency.value = frecuencia;
+  osc.type = tipo;
+  osc.connect(gan); gan.connect(ctx.destination);
+  gan.gain.setValueAtTime(volumen, ctx.currentTime);
+  gan.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duracion);
+  osc.start();
+  osc.stop(ctx.currentTime + duracion);
+}
+
+function sonidoAcierto() {
+  // Pequeña melodía ascendente
+  tono(523, 0.1);                                   // C5
+  setTimeout(() => tono(659, 0.1), 80);             // E5
+  setTimeout(() => tono(784, 0.15), 160);           // G5
+}
+function sonidoError() {
+  tono(220, 0.15, 'triangle', 0.12);
+  setTimeout(() => tono(180, 0.2, 'triangle', 0.1), 100);
+}
+function sonidoSalto() { tono(440, 0.08, 'sine', 0.1); }
+function sonidoLogro() {
+  tono(659, 0.1);
+  setTimeout(() => tono(784, 0.1), 100);
+  setTimeout(() => tono(988, 0.1), 200);
+  setTimeout(() => tono(1175, 0.2), 300);
+}
+function sonidoVictoria() {
+  const notas = [523, 659, 784, 1047, 784, 1047, 1319];
+  notas.forEach((n, i) => setTimeout(() => tono(n, 0.15), i * 120));
+}
+
+/* ============================================================
+   FONDO: GENERAR ESTRELLAS CON PARALLAX
+   ============================================================ */
+function generarEstrellas() {
+  const capas = [
+    { id: 'capa-estrellas-1', cantidad: 80, tamMin: 1, tamMax: 2 },
+    { id: 'capa-estrellas-2', cantidad: 50, tamMin: 1.5, tamMax: 3 },
+    { id: 'capa-estrellas-3', cantidad: 25, tamMin: 2, tamMax: 4 },
+  ];
+  for (const capa of capas) {
+    const cont = document.getElementById(capa.id);
+    // Generamos el doble de la pantalla para que el loop infinito funcione
+    for (let i = 0; i < capa.cantidad; i++) {
+      const star = document.createElement('div');
+      star.className = 'estrella-fondo';
+      const tam = capa.tamMin + Math.random() * (capa.tamMax - capa.tamMin);
+      star.style.width  = tam + 'px';
+      star.style.height = tam + 'px';
+      star.style.left   = Math.random() * 100 + '%';
+      star.style.top    = Math.random() * 200 + '%';
+      star.style.animationDelay    = Math.random() * 3 + 's';
+      star.style.animationDuration = (2 + Math.random() * 3) + 's';
+      cont.appendChild(star);
+    }
+  }
+}
+
+/* ============================================================
+   NAVEGACIÓN ENTRE PANTALLAS
+   ============================================================ */
+function mostrarPantalla(id) {
+  document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
+  document.getElementById(id).classList.add('activa');
+
+  const btnVolver = document.getElementById('btn-volver');
+  if (id === 'pantalla-menu') {
+    btnVolver.classList.remove('visible');
+  } else {
+    btnVolver.classList.add('visible');
+  }
+}
+
+/* ============================================================
+   PANTALLA: SELECCIÓN DE AVATAR
+   ============================================================ */
+function pintarSeleccionAvatar() {
+  const grid = document.getElementById('grid-avatares');
+  grid.innerHTML = '';
+  for (const [id, datos] of Object.entries(AVATARES)) {
+    const tarjeta = document.createElement('div');
+    tarjeta.className = 'tarjeta-avatar' + (id === ESTADO.avatarId ? ' seleccionado' : '');
+    tarjeta.dataset.id = id;
+    tarjeta.innerHTML = `
+      ${svgAstronauta(id, { animado: false })}
+      <div class="nombre-avatar">${datos.nombre}</div>
+    `;
+    tarjeta.addEventListener('pointerdown', () => {
+      ESTADO.avatarId = id;
+      sonidoSalto();
+      pintarSeleccionAvatar(); // refresca selección visual
+    });
+    grid.appendChild(tarjeta);
+  }
+}
+
+/* ============================================================
+   PANTALLA: MAPA GALÁCTICO
+   Dibuja planetas en posiciones absolutas y rutas SVG entre ellos.
+   ============================================================ */
+function pintarMapaGalaxia() {
+  const mapa = document.getElementById('mapa-galaxia');
+  // Limpiar planetas previos pero conservar el <svg> de rutas
+  mapa.querySelectorAll('.planeta-tabla').forEach(n => n.remove());
+
+  const estrellasTot = totalEstrellas();
+  document.getElementById('estrellas-totales').textContent = estrellasTot;
+
+  // Avatar mini en el HUD
+  document.getElementById('mini-avatar-svg').innerHTML = svgAstronauta(ESTADO.avatarId, { animado: false });
+  document.getElementById('mini-avatar-nombre').textContent = AVATARES[ESTADO.avatarId].nombre;
+
+  // Dibujar líneas/rutas entre planetas consecutivos
+  const svgRutas = document.getElementById('mapa-svg-rutas');
+  svgRutas.innerHTML = '';
+  svgRutas.setAttribute('viewBox', '0 0 100 100');
+  for (let i = 0; i < PLANETAS.length - 1; i++) {
+    const a = PLANETAS[i], b = PLANETAS[i + 1];
+    const desbloqueada = estrellasTot >= b.requiere;
+    const linea = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    linea.setAttribute('x1', a.x);
+    linea.setAttribute('y1', a.y);
+    linea.setAttribute('x2', b.x);
+    linea.setAttribute('y2', b.y);
+    linea.setAttribute('stroke', desbloqueada ? '#00E5FF' : 'rgba(108,92,231,0.3)');
+    linea.setAttribute('stroke-width', '0.4');
+    linea.setAttribute('stroke-dasharray', '1.5 1.5');
+    if (desbloqueada) linea.setAttribute('opacity', '0.7');
+    svgRutas.appendChild(linea);
+  }
+
+  // Dibujar planetas
+  for (const p of PLANETAS) {
+    const desbloqueado = estrellasTot >= p.requiere;
+    const prev = PROGRESO_TABLAS[p.tabla] || { estrellas: 0 };
+    const estrellas = prev.estrellas || 0;
+
+    const nodo = document.createElement('div');
+    nodo.className = 'planeta-tabla' + (desbloqueado ? ' desbloqueado' : ' bloqueado');
+    nodo.style.left = p.x + '%';
+    nodo.style.top  = p.y + '%';
+
+    // Estrella suprema (tabla 12): forma de estrella en vez de círculo
+    let cuerpoEstilo, contenidoExtra = '';
+    if (p.esEstrella) {
+      cuerpoEstilo = `
+        width: 70px; height: 70px;
+        background: radial-gradient(circle at 35% 35%, #ffffff, ${p.color2});
+        clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        box-shadow: 0 0 30px ${p.color2}, 0 0 50px ${p.color1};
+        border-radius: 0;
+      `;
+    } else {
+      cuerpoEstilo = `
+        background: radial-gradient(circle at 30% 30%, ${p.color1}, ${p.color2} 70%, #000);
+        box-shadow: 0 0 25px ${p.color1}, inset -8px -8px 16px rgba(0,0,0,0.4);
+      `;
+      if (p.anillo) {
+        // Anillo planetario como pseudo-extra
+        contenidoExtra = `<div style="position:absolute; width:84px; height:14px; border:2px solid ${p.color1}; border-radius:50%; transform:rotate(-20deg); opacity:0.7; box-shadow:0 0 10px ${p.color1}; top:50%; left:50%; margin-top:-7px; margin-left:-42px; z-index:-1;"></div>`;
+      }
+    }
+
+    const numeroTabla = p.esEstrella
+      ? `<span style="font-size:14px; color:#0B0B2A;">×12</span>`
+      : `×${p.tabla}`;
+
+    const estrellasHtml = '★★★'.split('').map((s, i) =>
+      `<span style="color:${i < estrellas ? '#FFD93D' : 'rgba(255,255,255,0.25)'}">${s}</span>`
+    ).join('');
+
+    nodo.innerHTML = `
+      ${contenidoExtra}
+      <div class="planeta-cuerpo" style="${cuerpoEstilo}">${numeroTabla}</div>
+      <div class="planeta-nombre">${p.nombre}</div>
+      <div class="planeta-estrellas">${desbloqueado ? estrellasHtml : ''}</div>
+      ${!desbloqueado ? `<div class="req-estrellas">⭐ ${p.requiere} necesarias</div>` : ''}
+    `;
+
+    if (desbloqueado) {
+      nodo.addEventListener('pointerdown', () => {
+        sonidoSalto();
+        empezarJuego(p.tabla);
+      });
+    } else {
+      nodo.addEventListener('pointerdown', () => {
+        feedback(false, `Necesitas ${p.requiere} estrellas para llegar a ${p.nombre}`);
+      });
+    }
+
+    mapa.appendChild(nodo);
+  }
+}
+
+/* ============================================================
+   GENERAR PREGUNTAS
+   - Multiplicaciones de la tabla seleccionada (a × b)
+   - 4 opciones: 1 correcta, 3 distractores plausibles
+   ============================================================ */
+function generarPregunta(tabla) {
+  // El multiplicando rota entre 1 y 12 (12 preguntas posibles por tabla)
+  const b = 1 + Math.floor(Math.random() * 12);
+  const a = tabla;
+  const resultado = a * b;
+
+  // Distractores: cerca del resultado real, pero no iguales
+  const opciones = new Set([resultado]);
+  while (opciones.size < 4) {
+    let candidato;
+    const tipo = Math.random();
+    if (tipo < 0.4) {
+      // Confusión común: ±a o ±b
+      candidato = resultado + (Math.random() < 0.5 ? a : -a) * (Math.random() < 0.5 ? 1 : -1);
+    } else if (tipo < 0.7) {
+      // Cerca del resultado: ±1 a ±5
+      const delta = 1 + Math.floor(Math.random() * 5);
+      candidato = resultado + (Math.random() < 0.5 ? delta : -delta);
+    } else {
+      // Resultado de tabla cercana: (a±1)*b
+      candidato = (a + (Math.random() < 0.5 ? 1 : -1)) * b;
+    }
+    if (candidato > 0 && candidato !== resultado) opciones.add(candidato);
+  }
+  const arrOpciones = [...opciones].sort(() => Math.random() - 0.5);
+  return { a, b, resultado, opciones: arrOpciones };
+}
+
+/* ============================================================
+   PINTAR LA PREGUNTA EN LA UI
+   ============================================================ */
+function pintarPregunta() {
+  ESTADO.preguntaActual = generarPregunta(ESTADO.tablaActual);
+  const { a, b, opciones } = ESTADO.preguntaActual;
+
+  const elPregunta = document.getElementById('texto-pregunta');
+  elPregunta.textContent = `${a} × ${b} = ?`;
+  elPregunta.classList.remove('aparecer');
+  void elPregunta.offsetWidth;
+  elPregunta.classList.add('aparecer');
+
+  const elOpciones = document.getElementById('opciones');
+  elOpciones.innerHTML = '';
+  opciones.forEach(v => {
+    const btn = document.createElement('button');
+    btn.className = 'opcion';
+    btn.textContent = v;
+    btn.addEventListener('pointerdown', () => responderPregunta(v, btn));
+    elOpciones.appendChild(btn);
+  });
+
+  ESTADO.procesandoRespuesta = false;
+}
+
+/* ============================================================
+   PROCESAR RESPUESTA
+   ============================================================ */
+function responderPregunta(valor, btn) {
+  if (ESTADO.procesandoRespuesta) return;
+  ESTADO.procesandoRespuesta = true;
+
+  ESTADO.respuestasTotales++;
+  const correcta = (valor === ESTADO.preguntaActual.resultado);
+
+  if (correcta) {
+    btn.classList.add('correcta');
+    ESTADO.respuestasCorrectas++;
+    ESTADO.racha++;
+    if (ESTADO.racha > ESTADO.rachaMax) ESTADO.rachaMax = ESTADO.racha;
+
+    // Cálculo de puntos con multiplicador de racha
+    let multiplicador = 1;
+    if (ESTADO.racha >= 10) multiplicador = 4;
+    else if (ESTADO.racha >= 5) multiplicador = 3;
+    else if (ESTADO.racha >= 3) multiplicador = 2;
+    const ganados = 10 * multiplicador;
+    sumarPuntos(ganados);
+    actualizarRacha();
+
+    // Logros relacionados
+    if (!LOGROS.primerAcierto.desbloqueado) desbloquearLogro('primerAcierto');
+    if (ESTADO.racha === 5)  desbloquearLogro('rachaCinco');
+    if (ESTADO.racha === 10) desbloquearLogro('rachaDiez');
+
+    feedback(true);
+    sonidoAcierto();
+
+    // Zumi sube un piso
+    subirPiso();
+
+    setTimeout(() => {
+      if (ESTADO.pisoActual >= ESTADO.pisosTotal) {
+        finNivelVictoria();
+      } else {
+        pintarPregunta();
+      }
+    }, 1200);
+
+  } else {
+    btn.classList.add('incorrecta');
+    // Marcamos también la correcta para que el niño la vea
+    document.querySelectorAll('.opcion').forEach(b => {
+      b.classList.add('deshabilitada');
+      if (Number(b.textContent) === ESTADO.preguntaActual.resultado) {
+        b.classList.add('correcta');
+      }
+    });
+
+    ESTADO.racha = 0;
+    actualizarRacha();
+    perderEnergia();
+    feedback(false);
+    sonidoError();
+
+    setTimeout(() => {
+      if (ESTADO.energia <= 0) {
+        finNivelDerrota();
+      } else {
+        pintarPregunta();
+      }
+    }, 1600);
+  }
+}
+
+/* ============================================================
+   SUBIR / BAJAR EN LA TORRE
+   ============================================================ */
+function subirPiso() {
+  ESTADO.pisoActual++;
+  document.getElementById('contador-piso').textContent = ESTADO.pisoActual;
+  actualizarPisos();
+  moverZumi();
+  sonidoSalto();
+  const zumi = document.getElementById('zumi');
+  zumi.classList.remove('saltando');
+  void zumi.offsetWidth;
+  zumi.classList.add('saltando');
+  setTimeout(() => zumi.classList.remove('saltando'), 900);
+}
+
+function perderEnergia() {
+  ESTADO.energia = Math.max(0, ESTADO.energia - 1);
+  pintarEnergia();
+  // Zumi reacciona triste pero NO baja de piso (la energía absorbe el error)
+  const zumi = document.getElementById('zumi');
+  zumi.classList.remove('triste');
+  void zumi.offsetWidth;
+  zumi.classList.add('triste');
+  setTimeout(() => zumi.classList.remove('triste'), 800);
+}
+
+function pintarEnergia() {
+  const cont = document.getElementById('energia-cristales');
+  cont.innerHTML = '';
+  for (let i = 0; i < ESTADO.energiaMax; i++) {
+    const c = document.createElement('div');
+    c.className = 'cristal' + (i >= ESTADO.energia ? ' vacio' : '');
+    cont.appendChild(c);
+  }
+}
+
+function actualizarPisos() {
+  const pisos = document.querySelectorAll('.piso');
+  pisos.forEach((p, i) => {
+    // Los pisos están en orden inverso (column-reverse), así que el piso 0 es el de abajo
+    const indicePiso = i; // 0 es el más bajo
+    if (indicePiso < ESTADO.pisoActual) {
+      p.classList.add('conquistado');
+    } else {
+      p.classList.remove('conquistado');
+    }
+  });
+}
+
+function moverZumi() {
+  const zumi = document.getElementById('zumi');
+  const torre = document.getElementById('torre-pisos');
+  const alturaPiso = 66; // 60 + 6 margin
+  const nuevaPos = ESTADO.pisoActual * alturaPiso;
+  zumi.style.bottom = nuevaPos + 'px';
+
+  // Si Zumi sube, hacemos scroll suave de la torre para mantenerlo visible
+  const contTorre = document.getElementById('contenedor-torre');
+  const alturaCont = contTorre.clientHeight;
+  const posicionZumi = nuevaPos;
+  const margenSuperior = alturaCont * 0.4;
+  if (posicionZumi > alturaCont - margenSuperior) {
+    const desplazamiento = posicionZumi - (alturaCont - margenSuperior);
+    torre.style.transform = `translateY(${desplazamiento}px)`;
+    zumi.style.bottom = (nuevaPos - desplazamiento) + 'px';
+  } else {
+    torre.style.transform = 'translateY(0)';
+  }
+}
+
+/* ============================================================
+   CREAR TORRE (10 pisos)
+   ============================================================ */
+function crearTorre() {
+  const torre = document.getElementById('torre-pisos');
+  torre.innerHTML = '';
+  for (let i = 0; i < ESTADO.pisosTotal; i++) {
+    const piso = document.createElement('div');
+    piso.className = 'piso';
+    piso.textContent = `Piso ${i + 1}`;
+    if (i === ESTADO.pisosTotal - 1) piso.classList.add('cima');
+    torre.appendChild(piso);
+  }
+  // Reset posición Zumi
+  const zumi = document.getElementById('zumi');
+  zumi.style.bottom = '0px';
+  torre.style.transform = 'translateY(0)';
+}
+
+/* ============================================================
+   PUNTOS Y FEEDBACK
+   ============================================================ */
+function sumarPuntos(cantidad) {
+  ESTADO.puntos += cantidad;
+  const m = document.getElementById('marcador-puntos');
+  m.textContent = ESTADO.puntos;
+  m.classList.remove('pop');
+  void m.offsetWidth;
+  m.classList.add('pop');
+}
+
+function actualizarRacha() {
+  document.getElementById('contador-racha').textContent = ESTADO.racha;
+  const mult = document.getElementById('multiplicador-racha');
+  if (ESTADO.racha >= 3) {
+    let m = 'x2';
+    if (ESTADO.racha >= 10) m = 'x4 ⚡';
+    else if (ESTADO.racha >= 5) m = 'x3 🔥';
+    mult.textContent = m;
+    mult.classList.add('visible');
+  } else {
+    mult.classList.remove('visible');
+  }
+}
+
+function feedback(esCorrecto, mensajePersonalizado) {
+  const burbuja = document.getElementById('burbuja-feedback');
+  const positivos = ['¡Genial! 🌟', '¡Lo lograste! 🎉', '¡Eso es! 👏', '¡Brillante! ✨', '¡Cósmico! 🚀'];
+  const pistas    = ['¡Casi! Inténtalo otra vez 💪', '¡Casi, casi! 🤔', '¡Sigue así! 👀', 'No pasa nada, ¡otra vez! 🌈'];
+  burbuja.textContent = mensajePersonalizado ||
+    (esCorrecto ? positivos[Math.floor(Math.random() * positivos.length)]
+                : pistas[Math.floor(Math.random() * pistas.length)]);
+  burbuja.className = esCorrecto ? 'ok visible' : 'pista visible';
+  setTimeout(() => burbuja.classList.remove('visible'), 1500);
+}
+
+/* ============================================================
+   LOGROS
+   ============================================================ */
+function desbloquearLogro(clave) {
+  const logro = LOGROS[clave];
+  if (!logro || logro.desbloqueado) return;
+  logro.desbloqueado = true;
+  guardarProgreso();
+  mostrarNotificacionLogro(logro);
+  sonidoLogro();
+}
+
+function mostrarNotificacionLogro(logro) {
+  const n = document.getElementById('notif-logro');
+  document.getElementById('texto-logro').textContent = `¡Logro: ${logro.nombre}!`;
+  n.querySelector('.icono-logro').textContent = logro.icono;
+  n.classList.add('visible');
+  setTimeout(() => n.classList.remove('visible'), 3000);
+}
+
+function pintarListaLogros() {
+  const lista = document.getElementById('lista-logros');
+  lista.innerHTML = '';
+  for (const [, logro] of Object.entries(LOGROS)) {
+    const item = document.createElement('div');
+    item.style.cssText = `
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px; margin-bottom: 8px;
+      border-radius: 12px;
+      background: ${logro.desbloqueado ? 'rgba(255, 217, 61, 0.15)' : 'rgba(108, 92, 231, 0.1)'};
+      border: 1px solid ${logro.desbloqueado ? '#FFD93D' : 'rgba(108, 92, 231, 0.4)'};
+      opacity: ${logro.desbloqueado ? '1' : '0.55'};
+    `;
+    item.innerHTML = `
+      <div style="font-size: 32px;">${logro.desbloqueado ? logro.icono : '🔒'}</div>
+      <div>
+        <div style="font-family:'Orbitron',sans-serif; font-weight:700; color:${logro.desbloqueado ? '#FFD93D' : '#EAEAFF'};">${logro.nombre}</div>
+        <div style="font-size: 13px; opacity: 0.8;">${logro.desc}</div>
+      </div>
+    `;
+    lista.appendChild(item);
+  }
+}
+
+/* ============================================================
+   EMPEZAR JUEGO
+   ============================================================ */
+function empezarJuego(tabla) {
+  ESTADO.tablaActual = tabla;
+  ESTADO.puntos = 0;
+  ESTADO.energia = ESTADO.energiaMax;
+  ESTADO.racha = 0;
+  ESTADO.rachaMax = 0;
+  ESTADO.pisoActual = 0;
+  ESTADO.respuestasCorrectas = 0;
+  ESTADO.respuestasTotales = 0;
+  ESTADO.inicioNivel = Date.now();
+
+  document.getElementById('marcador-puntos').textContent = 0;
+  document.getElementById('contador-racha').textContent = 0;
+  document.getElementById('contador-piso').textContent = 0;
+  document.getElementById('tabla-actual').textContent = `Tabla del ${tabla}`;
+
+  // Inyectar el astronauta elegido en el contenedor #zumi
+  document.getElementById('zumi').innerHTML = svgAstronauta(ESTADO.avatarId, { animado: true });
+
+  pintarEnergia();
+  crearTorre();
+  pintarPregunta();
+  mostrarPantalla('pantalla-juego');
+
+  // Modo desafío: arrancar timer
+  const chipTiempo = document.getElementById('chip-tiempo');
+  if (ESTADO.modo === 'desafio') {
+    ESTADO.tiempoRestante = 90;
+    chipTiempo.style.display = 'inline-flex';
+    document.getElementById('contador-tiempo').textContent = ESTADO.tiempoRestante;
+    iniciarTimer();
+  } else {
+    chipTiempo.style.display = 'none';
+    if (ESTADO.timerInterval) clearInterval(ESTADO.timerInterval);
+  }
+}
+
+function iniciarTimer() {
+  if (ESTADO.timerInterval) clearInterval(ESTADO.timerInterval);
+  const chip = document.getElementById('chip-tiempo');
+  ESTADO.timerInterval = setInterval(() => {
+    ESTADO.tiempoRestante--;
+    document.getElementById('contador-tiempo').textContent = ESTADO.tiempoRestante;
+    if (ESTADO.tiempoRestante <= 10) chip.classList.add('urgente');
+    if (ESTADO.tiempoRestante <= 0) {
+      clearInterval(ESTADO.timerInterval);
+      finNivelDerrota();
+    }
+  }, 1000);
+}
+
+/* ============================================================
+   FIN DE NIVEL: VICTORIA
+   ============================================================ */
+function finNivelVictoria() {
+  if (ESTADO.timerInterval) clearInterval(ESTADO.timerInterval);
+
+  const precision = ESTADO.respuestasTotales > 0
+    ? Math.round((ESTADO.respuestasCorrectas / ESTADO.respuestasTotales) * 100)
+    : 0;
+  const tiempoTotal = Math.round((Date.now() - ESTADO.inicioNivel) / 1000);
+
+  // Calcular estrellas:
+  //  ⭐ por completar
+  //  ⭐⭐ por precisión >= 80%
+  //  ⭐⭐⭐ por precisión 100% o (>= 90% y rápido en modo desafío)
+  let estrellas = 1;
+  if (precision >= 80) estrellas = 2;
+  if (precision >= 95) estrellas = 3;
+  if (ESTADO.modo === 'desafio' && precision >= 90 && tiempoTotal < 60) estrellas = 3;
+
+  // Guardar progreso de la tabla
+  const prev = PROGRESO_TABLAS[ESTADO.tablaActual] || { estrellas: 0, mejorPuntaje: 0 };
+  PROGRESO_TABLAS[ESTADO.tablaActual] = {
+    estrellas: Math.max(prev.estrellas, estrellas),
+    mejorPuntaje: Math.max(prev.mejorPuntaje, ESTADO.puntos),
+  };
+
+  // Logros
+  if (!LOGROS.primeraTabla.desbloqueado) desbloquearLogro('primeraTabla');
+  if (estrellas === 3) desbloquearLogro('tresEstrellas');
+  if (precision === 100) desbloquearLogro('perfecto');
+  if (ESTADO.modo === 'desafio') desbloquearLogro('modoDesafio');
+  const todasCompletas = [2,3,4,5,6,7,8,9,10,11,12].every(
+    t => PROGRESO_TABLAS[t] && PROGRESO_TABLAS[t].estrellas >= 1
+  );
+  if (todasCompletas) desbloquearLogro('todasTablas');
+
+  guardarProgreso();
+
+  // Detectar si este nuevo total desbloquea un planeta antes bloqueado.
+  // Solo cuentan estrellas NUEVAS (si el jugador empeora, prev.estrellas se mantiene).
+  const ganadasAhora = Math.max(0, estrellas - prev.estrellas);
+  const estrellasNuevas = totalEstrellas();
+  const estrellasPrevias = estrellasNuevas - ganadasAhora;
+  const planetaDesbloqueado = ganadasAhora > 0
+    ? PLANETAS.find(p => p.requiere > estrellasPrevias && p.requiere <= estrellasNuevas)
+    : null;
+
+  // Mostrar modal de victoria
+  document.getElementById('titulo-modal').textContent =
+    `¡Conquistaste ${PLANETAS.find(p => p.tabla === ESTADO.tablaActual)?.nombre || 'la Tabla'}!`;
+  document.getElementById('stat-puntos').textContent = ESTADO.puntos;
+  document.getElementById('stat-precision').textContent = precision + '%';
+  document.getElementById('stat-racha-max').textContent = ESTADO.rachaMax;
+
+  let mensaje;
+  if (planetaDesbloqueado) {
+    mensaje = `🚀 ¡Desbloqueaste el planeta ${planetaDesbloqueado.nombre}! 🌟`;
+  } else {
+    const mensajes = [
+      '¡Eres una estrella cósmica! 🌟',
+      '¡Increíble, astronauta! 🚀',
+      '¡La galaxia entera te aplaude! 🌌',
+      '¡Misión cumplida con honores! 👑',
+    ];
+    mensaje = mensajes[Math.floor(Math.random() * mensajes.length)];
+  }
+  document.getElementById('mensaje-motivador').textContent = mensaje;
+
+  // Animar estrellas una a una
+  const elEstrellas = document.querySelectorAll('#estrellas-resultado .estrella-resultado');
+  elEstrellas.forEach(e => e.classList.remove('ganada'));
+  for (let i = 0; i < estrellas; i++) {
+    setTimeout(() => elEstrellas[i].classList.add('ganada'), 400 + i * 300);
+  }
+
+  document.getElementById('modal-victoria').classList.add('activo');
+  sonidoVictoria();
+  lanzarConfeti();
+}
+
+/* ============================================================
+   FIN DE NIVEL: SIN ENERGÍA O TIEMPO
+   Mensaje amable, nunca duro
+   ============================================================ */
+function finNivelDerrota() {
+  if (ESTADO.timerInterval) clearInterval(ESTADO.timerInterval);
+  document.getElementById('stat-puntos-fin').textContent = ESTADO.puntos;
+  document.getElementById('stat-piso-fin').textContent = ESTADO.pisoActual;
+  document.getElementById('modal-fin').classList.add('activo');
+}
+
+/* ============================================================
+   CONFETI (canvas)
+   ============================================================ */
+const canvasConfeti = document.getElementById('canvas-confeti');
+const ctxConfeti = canvasConfeti.getContext('2d');
+let particulasConfeti = [];
+let confetiActivo = false;
+
+function ajustarCanvas() {
+  canvasConfeti.width = window.innerWidth;
+  canvasConfeti.height = window.innerHeight;
+}
+window.addEventListener('resize', ajustarCanvas);
+ajustarCanvas();
+
+function lanzarConfeti() {
+  particulasConfeti = [];
+  const colores = ['#00E5FF', '#FF4FD8', '#FFD93D', '#6C5CE7', '#2ED573'];
+  for (let i = 0; i < 150; i++) {
+    particulasConfeti.push({
+      x: Math.random() * canvasConfeti.width,
+      y: -20 - Math.random() * canvasConfeti.height * 0.5,
+      vx: (Math.random() - 0.5) * 4,
+      vy: 2 + Math.random() * 4,
+      tamaño: 4 + Math.random() * 6,
+      rotacion: Math.random() * Math.PI * 2,
+      vRotacion: (Math.random() - 0.5) * 0.2,
+      color: colores[Math.floor(Math.random() * colores.length)],
+    });
+  }
+  if (!confetiActivo) {
+    confetiActivo = true;
+    animarConfeti();
+  }
+  setTimeout(() => { confetiActivo = false; }, 4000);
+}
+
+function animarConfeti() {
+  ctxConfeti.clearRect(0, 0, canvasConfeti.width, canvasConfeti.height);
+  particulasConfeti.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.05; // gravedad suave
+    p.rotacion += p.vRotacion;
+
+    ctxConfeti.save();
+    ctxConfeti.translate(p.x, p.y);
+    ctxConfeti.rotate(p.rotacion);
+    ctxConfeti.fillStyle = p.color;
+    ctxConfeti.fillRect(-p.tamaño / 2, -p.tamaño / 2, p.tamaño, p.tamaño * 1.5);
+    ctxConfeti.restore();
+  });
+  // Filtrar las que salen de pantalla
+  particulasConfeti = particulasConfeti.filter(p => p.y < canvasConfeti.height + 20);
+
+  if (confetiActivo || particulasConfeti.length > 0) {
+    requestAnimationFrame(animarConfeti);
+  } else {
+    ctxConfeti.clearRect(0, 0, canvasConfeti.width, canvasConfeti.height);
+  }
+}
+
+/* ============================================================
+   EVENT LISTENERS - INICIALIZACIÓN
+   ============================================================ */
+function configurarEventos() {
+  // ----- Menú principal -----
+  document.getElementById('btn-empezar').addEventListener('pointerdown', () => {
+    sonidoSalto();
+    pintarSeleccionAvatar();
+    mostrarPantalla('pantalla-avatar');
+  });
+  document.getElementById('btn-ver-logros').addEventListener('pointerdown', () => {
+    pintarListaLogros();
+    document.getElementById('modal-logros').classList.add('activo');
+  });
+  document.getElementById('btn-cerrar-logros').addEventListener('pointerdown', () => {
+    document.getElementById('modal-logros').classList.remove('activo');
+  });
+
+  // ----- Pantalla de avatar -----
+  document.getElementById('btn-volver-menu-avatar').addEventListener('pointerdown', () => {
+    mostrarPantalla('pantalla-menu');
+  });
+  document.getElementById('btn-confirmar-avatar').addEventListener('pointerdown', () => {
+    sonidoAcierto();
+    guardarProgreso();
+    // Actualizar el avatar grande del menú principal
+    const intro = document.getElementById('zumi-intro');
+    intro.innerHTML = `<div style="width:140px; height:140px; margin:0 auto;">${svgAstronauta(ESTADO.avatarId, { animado: true })}</div>`;
+    pintarMapaGalaxia();
+    mostrarPantalla('pantalla-mapa');
+  });
+
+  // ----- Pantalla de mapa galáctico -----
+  document.getElementById('btn-volver-menu-mapa').addEventListener('pointerdown', () => {
+    mostrarPantalla('pantalla-menu');
+  });
+  document.getElementById('btn-cambiar-avatar').addEventListener('pointerdown', () => {
+    pintarSeleccionAvatar();
+    mostrarPantalla('pantalla-avatar');
+  });
+
+  // Selector de modo (en el mapa)
+  document.querySelectorAll('.btn-modo[data-modo]').forEach(btn => {
+    btn.addEventListener('pointerdown', () => {
+      document.querySelectorAll('.btn-modo[data-modo]').forEach(b => b.classList.remove('activo'));
+      btn.classList.add('activo');
+      ESTADO.modo = btn.dataset.modo;
+    });
+  });
+
+  // ----- Botón global "volver" -----
+  document.getElementById('btn-volver').addEventListener('pointerdown', () => {
+    if (ESTADO.timerInterval) clearInterval(ESTADO.timerInterval);
+    pintarMapaGalaxia();
+    mostrarPantalla('pantalla-mapa');
+  });
+
+  // ----- Modal de victoria -----
+  document.getElementById('btn-otra-tabla').addEventListener('pointerdown', () => {
+    document.getElementById('modal-victoria').classList.remove('activo');
+    pintarMapaGalaxia();
+    mostrarPantalla('pantalla-mapa');
+  });
+  document.getElementById('btn-repetir').addEventListener('pointerdown', () => {
+    document.getElementById('modal-victoria').classList.remove('activo');
+    empezarJuego(ESTADO.tablaActual);
+  });
+
+  // ----- Modal "buen intento" (sin energía o tiempo) -----
+  document.getElementById('btn-otra-tabla-fin').addEventListener('pointerdown', () => {
+    document.getElementById('modal-fin').classList.remove('activo');
+    pintarMapaGalaxia();
+    mostrarPantalla('pantalla-mapa');
+  });
+  document.getElementById('btn-repetir-fin').addEventListener('pointerdown', () => {
+    document.getElementById('modal-fin').classList.remove('activo');
+    empezarJuego(ESTADO.tablaActual);
+  });
+
+  // ----- Mute -----
+  document.getElementById('btn-mute').addEventListener('pointerdown', () => {
+    ESTADO.sonidoActivo = !ESTADO.sonidoActivo;
+    document.getElementById('btn-mute').textContent = ESTADO.sonidoActivo ? '🔊' : '🔇';
+    guardarProgreso();
+    if (ESTADO.sonidoActivo) {
+      const ctx = getAudioCtx();
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+    }
+  });
+}
+
+/* ============================================================
+   INICIO
+   ============================================================ */
+function init() {
+  cargarProgreso();
+  document.getElementById('btn-mute').textContent = ESTADO.sonidoActivo ? '🔊' : '🔇';
+  // Si el jugador ya tiene avatar guardado, mostrarlo en el menú principal
+  const intro = document.getElementById('zumi-intro');
+  intro.innerHTML = `<div style="width:140px; height:140px; margin:0 auto;">${svgAstronauta(ESTADO.avatarId, { animado: true })}</div>`;
+  intro.style.fontSize = '0';
+  generarEstrellas();
+  configurarEventos();
+}
+
+// Arrancar cuando el DOM está listo
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+</script>
+</body>
+</html>
